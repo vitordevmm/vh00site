@@ -4,9 +4,9 @@
   "buildCommand": "npm run build -- --base=/",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://arizona-checklist-highland-wal.trycloudflare.com/api/:path*" },
-    { "source": "/auth/:path*", "destination": "https://arizona-checklist-highland-wal.trycloudflare.com/auth/:path*" },
-    { "source": "/verify", "destination": "https://arizona-checklist-highland-wal.trycloudflare.com/verify" },
+    { "source": "/api/:path*", "destination": "https://vh00.shardweb.app/api/:path*" },
+    { "source": "/auth/:path*", "destination": "https://vh00.shardweb.app/auth/:path*" },
+    { "source": "/verify", "destination": "https://vh00.shardweb.app/verify" },
     { "source": "/", "destination": "/index.html" }
   ],
   "headers": [
