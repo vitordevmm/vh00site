@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Fingerprint, Settings2, Users } from 'lucide-react'
-import { Checkbox, ColorPicker, Combobox, DiscordMarkdown, Select, Skeleton, TextArea, TextField, type ComboboxOption } from './components/ui'
+import { Checkbox, ColorPicker, Combobox, Dialog, DiscordMarkdown, SearchField, Select, Skeleton, TextArea, TextField, type ComboboxOption } from './components/ui'
 import { hasUnsavedChanges } from './utils/settings'
 import './ManagementPages.css'
 
@@ -124,6 +124,7 @@ export function UsersPage() {
   const [banType, setBanType] = useState<'discord' | 'ip' | 'hwid'>('discord')
   const [hash, setHash] = useState('')
   const [reason, setReason] = useState('')
+  const [query, setQuery] = useState('')
   const [confirmed, setConfirmed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -147,13 +148,17 @@ export function UsersPage() {
     finally { setBusy(false) }
   }
   const hashes = banType === 'ip' ? detail?.ipHashes ?? [] : detail?.hwidHashes ?? []
+  const filteredUsers = users?.filter(user => `${user.displayName} ${user.discordId} ${user.status}`.toLocaleLowerCase('pt-BR').includes(query.trim().toLocaleLowerCase('pt-BR')))
+  const suggestions = users?.flatMap(user => [user.displayName, user.discordId]) ?? []
   return <section className="panel users-panel"><div className="section-heading"><div className="section-icon"><Users size={20} /></div><div><h2>Usuários registrados</h2><p>Contas que passaram pelo fluxo público de autenticação.</p></div></div>
     {error && <div className="message error" role="alert">{error}</div>}
     {message && <div className="message success" role="status">{message}</div>}
     {!users && !error && <div className="form-skeleton"><Skeleton width="40%" height={16} />{Array.from({ length: 4 }, (_, index) => <Skeleton key={index} height={48} radius={8} />)}</div>}
     {users?.length === 0 && <div className="users-empty">Nenhum usuário registrado ainda. Eles aparecerão depois de entrar pela verificação pública.</div>}
-    {users && users.length > 0 && <div className="users-table-wrap"><table className="users-table"><thead><tr><th>Conta</th><th>Estado</th><th>IP(s)</th><th>HWID(s)</th><th>Último acesso</th><th></th></tr></thead><tbody>{users.map(user => <tr key={user.discordId}><td><div className="user-cell">{user.avatarUrl && <img src={user.avatarUrl} alt="" />}<div><strong>{user.displayName}</strong><small>{user.discordId}</small></div></div></td><td>{user.status}</td><td>{user.ipHashCount}</td><td>{user.hwidHashCount}</td><td>{user.lastSeenAt ? new Date(user.lastSeenAt).toLocaleString('pt-BR') : '—'}</td><td><button className="secondary-button" onClick={() => inspect(user.discordId)}>Detalhes</button></td></tr>)}</tbody></table></div>}
-    {detail && <div className="user-detail"><div className="panel-head"><div><h2>{detail.displayName}</h2><p className="mono">{detail.discordId}</p></div><button className="icon-button" aria-label="Fechar detalhes" onClick={() => setDetail(null)}>×</button></div>
+    {users && users.length > 0 && <SearchField id="users-search" label="Buscar usuários" value={query} onChange={setQuery} suggestions={[...new Set(suggestions)]} />}
+    {users && users.length > 0 && filteredUsers?.length === 0 && <div className="users-empty">Nenhum usuário encontrado.</div>}
+    {users && users.length > 0 && filteredUsers && filteredUsers.length > 0 && <div className="users-table-wrap"><table className="users-table"><thead><tr><th>Conta</th><th>Estado</th><th>IP(s)</th><th>HWID(s)</th><th>Último acesso</th><th></th></tr></thead><tbody>{filteredUsers.map(user => <tr key={user.discordId}><td><div className="user-cell">{user.avatarUrl && <img src={user.avatarUrl} alt="" />}<div><strong>{user.displayName}</strong><small>{user.discordId}</small></div></div></td><td>{user.status}</td><td>{user.ipHashCount}</td><td>{user.hwidHashCount}</td><td>{user.lastSeenAt ? new Date(user.lastSeenAt).toLocaleString('pt-BR') : '—'}</td><td><button className="secondary-button" onClick={() => inspect(user.discordId)}>Detalhes</button></td></tr>)}</tbody></table></div>}
+    {detail && <Dialog title={`Detalhes de ${detail.displayName}`} onClose={() => setDetail(null)}><div className="user-detail"><p className="mono">{detail.discordId}</p>
       <div className="detail-meta"><span>Estado: <strong>{detail.status}</strong></span><span>IPs registrados: <strong>{detail.ipHashes.length}</strong></span><span>HWIDs registrados: <strong>{detail.hwidHashes.length}</strong></span></div>
       {detail.linkedAccounts.length > 0 && <p className="detail-warning">Outras contas usaram a mesma conexão: {detail.linkedAccounts.join(', ')}. Compartilhar IP não prova que são da mesma pessoa.</p>}
       {detail.status === 'review' && <button className="secondary-button" disabled={busy} onClick={() => act('approve')}>Aprovar conta e conceder cargo</button>}
@@ -164,6 +169,6 @@ export function UsersPage() {
         <div className="setting-toggle"><Checkbox id="ban-confirm" label="Confirmo a ação e revisei possíveis contas relacionadas" checked={confirmed} onCheckedChange={setConfirmed} /></div>
         <button className="primary-button danger-button" disabled={busy || !confirmed || reason.trim().length < 3 || (banType !== 'discord' && !hash)} onClick={() => act('ban')}>Aplicar ban</button>
       </div>}
-    </div>}
+    </div></Dialog>}
   </section>
 }
