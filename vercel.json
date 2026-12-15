@@ -7,6 +7,10 @@
     { "source": "/api/:path*", "destination": "https://vh00.shardweb.app/api/:path*" },
     { "source": "/auth/:path*", "destination": "https://vh00.shardweb.app/auth/:path*" },
     { "source": "/verify", "destination": "https://vh00.shardweb.app/verify" },
+    { "source": "/verify/accept", "destination": "https://vh00.shardweb.app/verify/accept" },
+    { "source": "/terms", "destination": "https://vh00.shardweb.app/terms" },
+    { "source": "/privacy", "destination": "https://vh00.shardweb.app/privacy" },
+    { "source": "/refunds", "destination": "https://vh00.shardweb.app/refunds" },
     { "source": "/", "destination": "/index.html" }
   ],
   "headers": [
