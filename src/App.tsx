@@ -2,11 +2,15 @@ import { useEffect, useState, type ComponentType } from 'react'
 import { Activity, ArrowUpRight, Bot, ChevronRight, CreditCard, Fingerprint, KeyRound, LayoutDashboard, LockKeyhole, LogOut, Menu, Package, Settings2, ShieldCheck, Users, X } from 'lucide-react'
 import { ScrollArea, Select, Skeleton, TextField, type SelectOption } from './components/ui'
 import { GuildSettingsPage, UsersPage, VerificationPage } from './ManagementPages'
+import { LicensesPage } from './LicensesPage'
+import { ProductsManagementPage } from './ProductManagement'
+import { CouponsPage, PaymentsPage } from './CommercePages'
+import { ZpayPage } from './ZpayPage'
 import { hasUnsavedChanges } from './utils/settings'
 import './App.css'
 import './components/ui/ui.css'
 
-type Page = 'overview' | 'products' | 'licenses' | 'payments' | 'users' | 'bot' | 'verification' | 'guild' | 'security' | 'integrations'
+type Page = 'overview' | 'products' | 'licenses' | 'payments' | 'coupons' | 'users' | 'bot' | 'verification' | 'guild' | 'zpay' | 'security' | 'integrations'
 type Item = { id: Page; label: string; icon: ComponentType<{ size?: number; strokeWidth?: number }> }
 type Overview = { licenses: number; payments: number; users: number; bot: { online: boolean; guilds: number } }
 type BotSettings = { presenceText: string; presenceStatus: 'online' | 'idle' | 'dnd' }
@@ -23,12 +27,14 @@ const operations: Item[] = [
   { id: 'products', label: 'Produtos', icon: Package },
   { id: 'licenses', label: 'Licenças e keys', icon: KeyRound },
   { id: 'payments', label: 'Pagamentos', icon: CreditCard },
+  { id: 'coupons', label: 'Cupons', icon: CreditCard },
   { id: 'users', label: 'Usuários', icon: Users },
 ]
 const system: Item[] = [
   { id: 'bot', label: 'Bot do Discord', icon: Bot },
   { id: 'verification', label: 'Verificação', icon: Fingerprint },
   { id: 'guild', label: 'Configurações gerais', icon: Settings2 },
+  { id: 'zpay', label: 'ZPay', icon: CreditCard },
   { id: 'security', label: 'Segurança', icon: ShieldCheck },
   { id: 'integrations', label: 'Integrações', icon: Settings2 },
 ]
@@ -38,10 +44,12 @@ const descriptions: Record<Page, string> = {
   products: 'Catálogo e regras de entrega dos produtos.',
   licenses: 'Keys, ativações e vínculo com dispositivos.',
   payments: 'Transações e confirmações de pagamento.',
+  coupons: 'Descontos disponíveis para o carrinho.',
   users: 'Contas vinculadas ao servidor.',
   bot: 'Presença e comportamento do bot no Discord.',
   verification: 'Regras de entrada e validação de contas.',
   guild: 'Configurações gerais do servidor Discord.',
+  zpay: 'Chaves, webhooks e avisos de vendas.',
   security: 'Controles de acesso e moderação.',
   integrations: 'Conexões entre o bot, painel e aplicativo.',
 }
@@ -106,7 +114,12 @@ function App() {
         {page === 'verification' && <VerificationPage />}
         {page === 'guild' && <GuildSettingsPage />}
         {page === 'users' && <UsersPage />}
-        {page !== 'overview' && page !== 'bot' && page !== 'verification' && page !== 'guild' && page !== 'users' && <PendingPage page={page} />}
+        {page === 'products' && <ProductsManagementPage />}
+        {page === 'licenses' && <LicensesPage />}
+        {page === 'payments' && <PaymentsPage />}
+        {page === 'coupons' && <CouponsPage />}
+        {page === 'zpay' && <ZpayPage />}
+        {page !== 'overview' && page !== 'bot' && page !== 'verification' && page !== 'guild' && page !== 'users' && page !== 'products' && page !== 'licenses' && page !== 'payments' && page !== 'coupons' && page !== 'zpay' && <PendingPage page={page} />}
       </main></div>
   </div>
 }
@@ -155,14 +168,11 @@ function formatUptime(value: number | null | undefined) {
   return days > 0 ? `${days}d ${hours}h` : hours > 0 ? `${hours}h ${remainingMinutes}min` : `${remainingMinutes}min`
 }
 
-const pending: Record<Exclude<Page, 'overview' | 'bot' | 'verification' | 'guild' | 'users'>, { icon: ComponentType<{ size?: number; strokeWidth?: number }>; title: string; body: string; points: string[] }> = {
-  products: { icon: Package, title: 'Catálogo em preparação', body: 'Os produtos serão cadastrados aqui quando as regras de preço e entrega estiverem definidas.', points: ['Nome e descrição', 'Preço e disponibilidade', 'Vínculo com keys'] },
-  licenses: { icon: KeyRound, title: 'Licenças em preparação', body: 'A geração de keys depende do contrato de ativação com o aplicativo .exe.', points: ['Keys e validade', 'HWID e Discord ID', 'Ativação e revogação'] },
-  payments: { icon: CreditCard, title: 'Pagamentos em preparação', body: 'O provedor e a confirmação por webhook ainda serão configurados.', points: ['Pedidos', 'Confirmações', 'Entrega automática'] },
+const pending: Record<'security' | 'integrations', { icon: ComponentType<{ size?: number; strokeWidth?: number }>; title: string; body: string; points: string[] }> = {
   security: { icon: ShieldCheck, title: 'Segurança em preparação', body: 'As ações de moderação e anti raid serão configuradas com registro e revisão.', points: ['Permissões', 'Canal isca', 'Auditoria'] },
   integrations: { icon: Settings2, title: 'Integrações em preparação', body: 'A API compartilhada ligará bot, painel e aplicativo quando o repositório do .exe estiver disponível.', points: ['Firestore', 'API autenticada', 'Contrato do aplicativo'] },
 }
-function PendingPage({ page }: { page: Exclude<Page, 'overview' | 'bot' | 'verification' | 'guild' | 'users'> }) {
+function PendingPage({ page }: { page: 'security' | 'integrations' }) {
   const item = pending[page]; const Icon = item.icon
   return <section className="panel pending-panel"><div className="pending-icon"><Icon size={26} strokeWidth={1.3} /></div><span className="phase">Próxima etapa</span><h2>{item.title}</h2><p>{item.body}</p><div className="pending-list">{item.points.map(point => <div key={point}><span />{point}</div>)}</div><div className="pending-foot">Os controles aparecerão quando a função estiver implementada.</div></section>
 }

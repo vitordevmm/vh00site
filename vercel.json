@@ -11,6 +11,7 @@
     { "source": "/terms", "destination": "https://vh00.shardweb.app/terms" },
     { "source": "/privacy", "destination": "https://vh00.shardweb.app/privacy" },
     { "source": "/refunds", "destination": "https://vh00.shardweb.app/refunds" },
+    { "source": "/downloads/:path*", "destination": "https://vh00.shardweb.app/downloads/:path*" },
     { "source": "/", "destination": "/index.html" }
   ],
   "headers": [
